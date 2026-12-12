@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>幽靈船的最後航誌 | Ghost Log: Mary Celeste</title>
+  <style>
+    :root {
+      --bg-abyss: #06090e;
+      --bg-panel: rgba(12, 18, 28, 0.88);
+      --gold: #d4af37;
+      --gold-dim: rgba(212, 175, 55, 0.35);
+      --parchment: #e8dcc4;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --crimson: #b91c1c;
+      --emerald: #047857;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background-color: var(--bg-abyss);
+      color: var(--text-main);
+      font-family: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ===== 封面序幕 (Cover Screen) ===== */
+    #cover-screen {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    #ghost-ship-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .cover-vignette {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 32%, rgba(6, 9, 14, 0.08) 0%, rgba(6, 9, 14, 0.78) 72%, #06090e 100%),
+        linear-gradient(to bottom, rgba(6, 9, 14, 0.72) 0%, transparent 28%, transparent 56%, rgba(6, 9, 14, 0.96) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .cover-header {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 48px 20px 10px;
+      animation: fadeDown 1.2s ease-out;
+    }
+
+    .cover-subtitle-en {
+      font-size: 0.85rem;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      opacity: 0.9;
+    }
+
+    .cover-title {
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #f8fafc;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.95), 0 0 40px rgba(212, 175, 55, 0.25);
+    }
+
+    .cover-bottom {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+      width: 100%;
+      padding: 24px 24px 44px;
+      text-align: center;
+      animation: fadeUp 1.4s ease-out;
+    }
+
+    .eerie-story {
+      font-size: 0.98rem;
+      color: #cbd5e1;
+      background: rgba(8, 12, 20, 0.68);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--gold-dim);
+      border-bottom: 1px solid var(--gold-dim);
+      padding: 18px 20px;
+      margin-bottom: 24px;
+      text-align: justify;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    .eerie-story strong { color: #f1c40f; font-weight: 600; }
+
+    .btn-board {
+      background: linear-gradient(135deg, #b8860b 0%, #d4af37 50%, #996515 100%);
+      color: #090d16;
+      border: 1px solid #fceabb;
+      padding: 15px 46px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      font-family: inherit;
+      letter-spacing: 0.22em;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(212, 175, 55, 0.45);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-board:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 40px rgba(212, 175, 55, 0.75);
+    }
+
+    /* ===== 頂部極簡 HUD (Top HUD) ===== */
+    #game-hud {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      width: calc(100% - 24px);
+      max-width: 960px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: rgba(10, 15, 24, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--gold-dim);
+      border-radius: 999px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.7);
+    }
+
+    .hud-stage {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-btn {
+      background: rgba(30, 41, 59, 0.75);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .hud-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+    .hud-timer {
+      font-family: "Courier New", monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #f8fafc;
+      background: rgba(185, 28, 28, 0.25);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+    }
+
+    .hud-timer.urgent {
+      background: rgba(185, 28, 28, 0.65);
+      animation: pulse 1s infinite;
+    }
+
+    /* ===== 主舞台 (Stage Container) ===== */
+    #stage-wrapper {
+      position: relative;
+      z-index: 10;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 76px 16px 48px;
+    }
+
+    .stage-card {
+      background: var(--bg-panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--gold-dim);
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .act-tag {
+      font-size: 0.8rem;
+      color: var(--gold);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .act-title {
+      font-size: clamp(1.35rem, 4vw, 1.85rem);
+      color: #f8fafc;
+      margin: 4px 0 10px;
+    }
+
+    .act-brief {
+      font-size: 0.94rem;
+      color: #cbd5e1;
+      margin-bottom: 18px;
+      padding-left: 12px;
+      border-left: 2px solid var(--gold);
+    }
+
+    /* 視覺檢視網格與圖片區 */
+    .visual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .clue-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-radius: 8px;
+      padding: 10px;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .clue-box:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+    }
+
+    .clue-box svg {
+      width: 100%;
+      height: 150px;
+      display: block;
+      border-radius: 4px;
+      background: #0b111c;
+    }
+
+    .clue-caption {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--parchment);
+      text-align: center;
+    }
+
+    /* 互動解謎操作區 */
+    .puzzle-panel {
+      background: rgba(8, 12, 20, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 8px;
+      padding: 18px;
+      margin-top: 12px;
+    }
+
+    .puzzle-prompt {
+      font-size: 0.95rem;
+      color: #f1f5f9;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    /* 第一關密碼鎖 */
+    .dial-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 16px 0;
+      flex-wrap: wrap;
+    }
+
+    .dial-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #131c2e;
+      border: 1px solid var(--gold-dim);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+
+    .dial-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
+
+    .dial-input {
+      width: 58px;
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 700;
+      font-family: "Courier New", monospace;
+      background: #070b12;
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      border-radius: 4px;
+      padding: 6px;
+    }
+
+    /* 選項按鈕群 */
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .choice-btn {
+      background: rgba(20, 30, 48, 0.9);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .choice-btn:hover { border-color: var(--gold); }
+    .choice-btn.selected {
+      background: rgba(212, 175, 55, 0.2);
+      border-color: var(--gold);
+      color: #fef08a;
+    }
+
+    .btn-submit {
+      display: inline-block;
+      margin-top: 16px;
+      background: linear-gradient(135deg, #b8860b, #d4af37);
+      color: #090d16;
+      border: none;
+      padding: 11px 28px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 6px;
+      cursor: pointer;
+      letter-spacing: 0.1em;
+    }
+
+    .feedback-msg {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      padding: 10px 14px;
+      border-radius: 6px;
+    }
+
+    .feedback-error {
+      background: rgba(185, 28, 28, 0.22);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+    }
+
+    .feedback-ok {
+      background: rgba(4, 120, 87, 0.25);
+      border: 1px solid rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+    }
+
+    /* 彈窗 (Modal: 放大檢視 / 提示 / 證物袋) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.85);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: #0f172a;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      max-width: 560px;
+      width: 100%;
+      padding: 22px;
+      position: relative;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .hint-step {
+      background: rgba(30, 41, 59, 0.7);
+      border-left: 3px solid var(--gold);
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+
+    .evidence-item {
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 10px 0;
+    }
+
+    .evidence-item:last-child { border-bottom: none; }
+
+    /* 結局畫面 */
+    .ending-banner {
+      text-align: center;
+      padding: 24px 16px;
+    }
+
+    .ending-badge {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      margin-bottom: 12px;
+    }
+
+    .badge-happy { background: rgba(4, 120, 87, 0.3); border: 1px solid #34d399; color: #6ee7b7; }
+    .badge-bad { background: rgba(185, 28, 28, 0.3); border: 1px solid #f87171; color: #fca5a5; }
+
+    @keyframes fadeDown { from { opacity: 0; transform: translateY(-18px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+  </style>
+</head>
+<body>
+
+  <!-- 動態低角度仰視幽靈船背景畫布 -->
+  <canvas id="ghost-ship-canvas"></canvas>
+  <div class="cover-vignette"></div>
+
+  <!-- 1. 遊戲最前方驚慄序幕封面 -->
+  <section id="cover-screen">
+    <header class="cover-header">
+      <div class="cover-subtitle-en">Ghost Log: Mary Celeste</div>
+      <h1 class="cover-title">幽靈船的最後航誌</h1>
+    </header>
+
+    <div class="cover-bottom">
+      <div class="eerie-story">
+        1872 年 12 月 4 日，大西洋灰霧深處，「瑪麗·賽勒斯特號」張著殘破風帆，像一具無魂木棺般逆風自航。登船者只聽見空艙木板隨浪呻吟——船長布里格斯、妻女與七名船員共十個活生生的人，竟在瞬間憑空蒸發。<br><br>
+        <strong>你是皇家海事法庭特別調查員。</strong>昨夜先行登船的恩師僅發回一封斷裂電報便徹底失聯：「<em>鐘停在 8:14……別相信表象，船在等下一個祭品……</em>」打撈隊將於 <strong>60 分鐘</strong>後封船洗艙，真相與恩師的下落，全繫於你今夜的雙眼。
+      </div>
+      <button class="btn-board" onclick="startGame()">⚓ 準備登船</button>
+    </div>
+  </section>
+
+  <!-- 2. 遊戲內頂部極簡 HUD -->
+  <nav id="game-hud" class="hidden">
+    <div class="hud-stage" id="hud-stage-label">第一幕 · 船長室</div>
+    <div class="hud-actions">
+      <button class="hud-btn" onclick="openEvidenceModal()">🧳 證物袋 (<span id="ev-count">0</span>)</button>
+      <button class="hud-btn" onclick="openHintModal()">💡 提示 (<span id="hint-count">0/3</span>)</button>
+      <div class="hud-timer" id="hud-timer">60:00</div>
+    </div>
+  </nav>
+
+  <!-- 3. 關卡主舞台 -->
+  <main id="stage-wrapper" class="hidden">
+    <div id="stage-content" class="stage-card"></div>
+  </main>
+
+  <!-- 4. 通用互動彈窗 -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" onclick="closeModal(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="forceCloseModal()">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       低角度仰視幽靈船動態 Canvas 引擎（支援全螢幕沉浸背景）
+    ========================================================= */
+    (function initGhostShipCanvas() {
+      const canvas = document.getElementById('ghost-ship-canvas');
+      const ctx = canvas.getContext('2d');
+      let w, h, t = 0;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const ghosts = Array.from({ length: 10 }, (_, i) => ({
+        offset: (i - 4.5) * 16,
+        height: 26 + (i % 3) * 5,
+        phase: i * 0.9
+      }));
+
+      function draw() {
+        t += 0.016;
+        ctx.clearRect(0, 0, w, h);
+
+        // 夜空漸層
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, '#070d17');
+        sky.addColorStop(0.55, '#111d2e');
+        sky.addColorStop(1, '#05080f');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        // 蒼白滿月與月暈
+        const moonX = w * 0.52;
+        const moonY = h * 0.2;
+        const halo = ctx.createRadialGradient(moonX, moonY, 8, moonX, moonY, Math.min(w, h) * 0.36);
+        halo.addColorStop(0, 'rgba(226, 236, 248, 0.55)');
+        halo.addColorStop(0.35, 'rgba(148, 175, 205, 0.16)');
+        halo.addColorStop(1, 'rgba(7, 13, 23, 0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, Math.min(w, h) * 0.042, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(241, 245, 249, 0.88)';
+        ctx.fill();
+
+        // 漂浮雲霧層
+        for (let i = 0; i < 4; i++) {
+          const fogY = h * (0.28 + i * 0.14);
+          const fogX = ((t * (12 + i * 5) + i * 240) % (w + 400)) - 200;
+          const fogGrad = ctx.createRadialGradient(fogX, fogY, 20, fogX, fogY, 260);
+          fogGrad.addColorStop(0, 'rgba(148, 163, 184, 0.09)');
+          fogGrad.addColorStop(1, 'rgba(148, 163, 184, 0)');
+          ctx.fillStyle = fogGrad;
+          ctx.fillRect(0, fogY - 140, w, 280);
+        }
+
+        // 立體仰視船體座標基準
+        const cx = w * 0.5;
+        const baseY = h * 0.72;
+        const sway = Math.sin(t * 0.8) * 0.032;
+        const heave = Math.sin(t * 1.15) * 6;
+
+        ctx.save();
+        ctx.translate(cx, baseY + heave);
+        ctx.rotate(sway);
+
+        const scale = Math.min(w / 460, h / 760, 1.35);
+        ctx.scale(scale, scale);
+
+        // 主桅與前桅（仰視透視向頂端微收）
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(-10, -20); ctx.lineTo(-4, -330);
+        ctx.moveTo(58, -10); ctx.lineTo(52, -270);
+        ctx.stroke();
+
+        // 破洞鼓風帆布
+        const windBillow = Math.sin(t * 1.8) * 10;
+        function drawTatteredSail(x, y, sw, sh) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(x - sw * 0.5, y);
+          ctx.quadraticCurveTo(x, y + 10, x + sw * 0.5, y);
+          ctx.quadraticCurveTo(x + sw * 0.62 + windBillow, y + sh * 0.5, x + sw * 0.45, y + sh);
+          ctx.quadraticCurveTo(x, y + sh - 12, x - sw * 0.45, y + sh);
+          ctx.quadraticCurveTo(x - sw * 0.35 + windBillow * 0.6, y + sh * 0.5, x - sw * 0.5, y);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(185, 194, 204, 0.34)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(226, 232, 240, 0.25)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          // 破洞細節
+          ctx.fillStyle = '#0d1522';
+          ctx.beginPath();
+          ctx.arc(x - sw * 0.15, y + sh * 0.42, 6, 0, Math.PI * 2);
+          ctx.arc(x + sw * 0.18, y + sh * 0.68, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        drawTatteredSail(-5, -310, 120, 72);
+        drawTatteredSail(-6, -225, 155, 88);
+        drawTatteredSail(-6, -125, 175, 85);
+        drawTatteredSail(54, -245, 95, 65);
+        drawTatteredSail(54, -165, 115, 75);
+
+        // 甲板上十道失蹤者模糊幽靈剪影
+        ghosts.forEach(g => {
+          const alpha = 0.22 + Math.sin(t * 1.4 + g.phase) * 0.12;
+          ctx.fillStyle = `rgba(203, 213, 225, ${alpha})`;
+          ctx.beginPath();
+          ctx.ellipse(g.offset, -34 - g.height * 0.5, 4.5, g.height * 0.5, 0, 0, Math.PI * 2);
+          ctx.arc(g.offset, -36 - g.height, 3.6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 仰視高聳船艏與船殼
+        ctx.beginPath();
+        ctx.moveTo(-135, -38);
+        ctx.lineTo(105, -24);
+        ctx.lineTo(148, -56);
+        ctx.lineTo(95, 46);
+        ctx.lineTo(-110, 34);
+        ctx.closePath();
+        const hullGrad = ctx.createLinearGradient(-120, -40, 130, 40);
+        hullGrad.addColorStop(0, '#090d14');
+        hullGrad.addColorStop(0.65, '#161e2b');
+        hullGrad.addColorStop(1, '#263142');
+        ctx.fillStyle = hullGrad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.25)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // 斜桅 (Bowsprit)
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(118, -32);
+        ctx.lineTo(220, -108);
+        ctx.stroke();
+
+        ctx.restore();
+
+        // 前景暗湧海浪
+        for (let layer = 0; layer < 3; layer++) {
+          ctx.beginPath();
+          const waveBase = h * (0.73 + layer * 0.08);
+          ctx.moveTo(0, h);
+          for (let x = 0; x <= w; x += 24) {
+            const y = waveBase + Math.sin(x * 0.012 + t * (1.5 + layer * 0.4) + layer) * (10 + layer * 4);
+            ctx.lineTo(x, y);
+          }
+          ctx.lineTo(w, h);
+          ctx.closePath();
+          ctx.fillStyle = layer === 0 ? 'rgba(10, 18, 30, 0.85)' : layer === 1 ? 'rgba(7, 13, 22, 0.94)' : '#05080f';
+          ctx.fill();
+        }
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    /* =========================================================
+       遊戲狀態與六大高難度推理關卡資料
+    ========================================================= */
+    const state = {
+      currentAct: 0,
+      secondsLeft: 3600,
+      timerId: null,
+      hintsUsed: [0, 0, 0, 0, 0, 0],
+      evidence: [],
+      // 各關卡互動暫存
+      act2Selected: [],
+      act3Barrels: [],
+      act4Found: [],
+      act5Order: [],
+      act6Pillars: [],
+      act6Verdict: null
+    };
+
+    const ACTS = [
+      {
+        tag: "第一幕 · 船長室",
+        title: "船長室的靜止時刻",
+        brief: "船長室門鎖完好，桌上卻擺著半杯冷茶與未寄出的家書。恩師在牆角保險箱旁留下了四組刻痕提示。點擊上方四幅勘驗圖放大檢視，找出隱藏的四組兩位數密碼（時、分、經度差、帆幅碼）。",
+        hints: [
+          "提示 I：仔細觀察每幅畫作角落的刻度與符號——船鐘停擺的時刻（08 與 14）正是前兩組密碼。",
+          "提示 II：羅盤玻璃內側刻有偏轉角度「16°」，而帆布修補圖右下角縫線標記為「52」。",
+          "提示 III：依序在四個轉輪輸入 08、14、16、52 即可開啟船長室黃銅保險箱。"
+        ],
+        clues: [
+          {
+            title: "① 停擺的黃銅船鐘",
+            detail: "指針死死卡在 08 時 14 分，發條並未斷裂，而是受潮鏽蝕。",
+            svg: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#0d1522"/><circle cx="120" cy="75" r="54" fill="#1e293b" stroke="#d4af37" stroke-width="4"/><circle cx="120" cy="75" r="46" fill="#f5ecd8"/><text x="120" y="42" text-anchor="middle" font-size="11" fill="#1e293b" font-weight="bold">XII</text><text x="155" y="79" text-anchor="middle" font-size="11" fill="#1e293b" font-weight="bold">III</text><text x="120" y="114" text-anchor="middle" font-size="11" fill="#1e293b" font-weight="bold">VI</text><text x="85" y="79" text-anchor="middle" font-size="11" fill="#1e293b" font-weight="bold">IX</text><line x1="120" y1="75" x2="96" y2="62" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><line x1="120" y1="75" x2="148" y2="54" stroke="#b91c1c" stroke-width="2.5" stroke-linecap="round"/><text x="195" y="138" font-size="12" fill="#d4af37" font-family="monospace">08:14</text></svg>`
+          },
+          {
+            title: "② 偏轉的航海羅盤",
+            detail: "羅盤外環刻著「DEV +16°」，磁針因受強烈磁場或撞擊卡死。",
+            svg: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#0d1522"/><circle cx="120" cy="75" r="52" fill="#172033" stroke="#d4af37" stroke-width="3"/><polygon points="120,32 128,75 120,118 112,75" fill="#94a3b8" transform="rotate(16 120 75)"/><polygon points="120,32 128,75 120,75 112,75" fill="#dc2626" transform="rotate(16 120 75)"/><text x="22" y="24" font-size="11" fill="#94a3b8" font-family="monospace">ERR: 16°</text></svg>`
+          },
+          {
+            title: "③ 恩師留下的帆布標記",
+            detail: "縫紉機旁的帆布角用紅線繡著編號「NO.52」，一旁還留有恩師的放大鏡。",
+            svg: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#14110f"/><polygon points="35,25 205,20 190,130 45,125" fill="#d6c7a9"/><path d="M55,45 L180,105 M175,40 L60,110" stroke="#78350f" stroke-dasharray="4 3" stroke-width="1.5"/><text x="148" y="116" font-size="16" fill="#991b1b" font-family="monospace" font-weight="bold">52</text></svg>`
+          },
+          {
+            title: "④ 未動過的早餐與玩具",
+            detail: "餐盤裡煎蛋已冷卻風乾，角落擺著兩歲女童的木馬，毫無打鬥掠奪跡象。",
+            svg: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#121824"/><ellipse cx="105" cy="85" rx="52" ry="26" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/><circle cx="105" cy="85" r="14" fill="#eab308"/><rect x="172" y="55" width="28" height="45" rx="4" fill="#92400e"/><text x="120" y="138" text-anchor="middle" font-size="11" fill="#94a3b8">無掠奪痕跡 · 倉促離席</text></svg>`
+          }
+        ],
+        evidenceReward: { id: "EV-01", name: "船長室密函與停擺時序", desc: "證實 8:14 前後全船在毫無打鬥的情況下突然中止日常活動。" }
+      },
+      {
+        tag: "第二幕 · 航海室",
+        title: "航海室的九日盲航軌跡",
+        brief: "日誌在 11 月 25 日上午 8:00 聖瑪麗亞島外海戛然而止，之後九天整整一片空白。結合洋流與盛行西風推算，請在下方海圖座標中依序點選瑪麗·賽勒斯特號無人漂流的 3 個連續航點（起點 ➔ 中繼 ➔ 被發現點）。",
+        hints: [
+          "提示 I：日誌最後紀錄位於聖瑪麗亞島西南方，對應西側第一個座標「W-2」。",
+          "提示 II：受北大西洋暖流與西風帶推動，無人帆船會持續向東偏東北方漂流。",
+          "提示 III：依序點選「W-2」➔「W-4」➔「W-5」即可還原九日盲航路徑並解鎖密格。"
+        ],
+        clues: [
+          {
+            title: "11月25日 08:00 最後日誌頁",
+            detail: "字跡工整平穩，記下聖瑪麗亞島方位後便再無墨跡，六分儀與天文鐘已被帶走。",
+            svg: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#1c1917"/><rect x="24" y="14" width="192" height="122" rx="3" fill="#e7dcc4"/><line x1="120" y1="14" x2="120" y2="136" stroke="#a89878" stroke-width="1.5"/><text x="34" y="38" font-size="10" fill="#292524" font-weight="bold">Nov 25, 08:00 AM</text><text x="34" y="56" font-size="9" fill="#44403c">Sighted Santa Maria</text><text x="34" y="72" font-size="9" fill="#44403c">Azores bearing SSW</text><text x="132" y="68" font-size="10" fill="#991b1b" font-style="italic">[後續九頁全白]</text></svg>`
+          },
+          {
+            title: "亞速爾洋流與西風推算表",
+            detail: "自 11 月 25 日至 12 月 4 日吹偏西風，洋流穩定朝正東（E）推進。",
+            svg: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#0c192c"/><path d="M25,110 Q95,95 145,70 T215,35" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4"/><polygon points="215,35 204,35 211,45" fill="#38bdf8"/><text x="30" y="30" font-size="11" fill="#bae6fd">洋流向量：W-2 → W-4 → W-5</text><text x="30" y="135" font-size="10" fill="#7dd3fc">恩師鉛筆圈註：導航儀器隨人離船</text></svg>`
+          }
+        ],
+        evidenceReward: { id: "EV-02", name: "九日無人自航軌跡圖", desc: "證實船隻在 11/25 後無人掌舵仍順風航行 9 日，且船員離船時帶走了六分儀與天文鐘。" }
+      },
+      {
+        tag: "第三幕 · 主貨艙",
+        title: "主貨艙的無形窒息",
+        brief: "貨艙內整齊碼放著 1,701 桶工業酒精，艙底積水僅有區區 3.5 吋，根本不足以沉船。但空氣中殘留刺鼻揮發氣味——檢視下方貨艙圖，點選出「出現滲漏或空桶異常」的 3 個關鍵線索位置。",
+        hints: [
+          "提示 I：船體結構完好、積水極淺，排除了觸礁或進水沉沒的可能。",
+          "提示 II：貨單註明變性酒精高揮發易燃；觀察第二張圖中滲出白色蒸氣與紅橡木桶編號。",
+          "提示 III：點選「紅橡木酒桶 #04（滲漏空桶）」、「紅橡木酒桶 #07（桶蓋鬆脫）」與「紅橡木酒桶 #11（蒸氣積聚）」。"
+        ],
+        clues: [
+          {
+            title: "測深井與船底積水線",
+            detail: "測深泵被拉出置於甲板，但實際艙底積水僅 3.5 吋，船體龍骨完好無損。",
+            svg: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#0f172a"/><rect x="30" y="105" width="180" height="28" fill="#0284c7" opacity="0.55"/><line x1="70" y1="25" x2="70" y2="133" stroke="#eab308" stroke-width="4"/><text x="82" y="100" font-size="12" fill="#fde047" font-weight="bold">水位僅 3.5 吋（無沉沒危險）</text></svg>`
+          },
+          {
+            title: "1,701 桶工業酒精貨艙",
+            detail: "多數白橡木桶完好，唯獨少數紅橡木桶因材質多孔出現酒精滲漏與蒸氣揮發。",
+            svg: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#17120e"/><ellipse cx="62" cy="82" rx="26" ry="36" fill="#7c2d12" stroke="#d4af37" stroke-width="1.5"/><text x="62" y="86" text-anchor="middle" font-size="11" fill="#fef3c7">#04 滲漏</text><ellipse cx="122" cy="82" rx="26" ry="36" fill="#7c2d12" stroke="#d4af37" stroke-width="1.5"/><text x="122" y="86" text-anchor="middle" font-size="11" fill="#fef3c7">#07 鬆脫</text><ellipse cx="182" cy="82" rx="26" ry="36" fill="#7c2d12" stroke="#d4af37" stroke-width="1.5"/><text x="182" y="86" text-anchor="middle" font-size="11" fill="#fef3c7">#11 蒸氣</text><path d="M58,42 Q64,25 56,12 M118,42 Q126,25 118,12 M178,42 Q186,25 178,12" stroke="#cbd5e1" fill="none" stroke-width="2" opacity="0.7"/></svg>`
+          }
+        ],
+        evidenceReward: { id: "EV-03", name: "九只滲漏酒精桶鑑識報告", desc: "證實船體未進水，真正危機是紅橡木酒桶滲漏產生的可燃酒精蒸氣恐慌。" }
+      },
+      {
+        tag: "第四幕 · 謠言與偽證",
+        title: "駁斥三大錯誤假說",
+        brief: "直布羅陀港口流傳著三種聳人聽聞的說法：海盜洗劫、船員叛變、以及船東詐領保險金。請依序點出「直接推翻這三項假說」的三項鐵證。",
+        hints: [
+          "提示 I：海盜若登船搶劫，絕不會留下滿滿 1,701 桶高價酒精與船員的私人懷錶與現金。",
+          "提示 II：船員名冊顯示全體資歷清白，且船艙與廚房毫無血跡或武器打鬥痕跡，排除叛變。",
+          "提示 III：保險文件保額低於船貨實際價值，因此「財物與貨物完好」、「艙內零打鬥血跡」、「保額低於實際價值」正是三項鐵證。"
+        ],
+        clues: [
+          {
+            title: "案卷 A：海盜襲擊假說",
+            detail: "檢視貨艙與船員箱櫃：1,701 桶酒精、金錶、煙斗與六個月糧食全數留在船上。",
+            svg: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#18121e"/><text x="120" y="45" text-anchor="middle" font-size="14" fill="#f87171" font-weight="bold">PIRACY? 假說存疑</text><text x="120" y="75" text-anchor="middle" font-size="11" fill="#e2e8f0">貨物、金錶與糧食分文未少</text><line x1="40" y1="105" x2="200" y2="105" stroke="#ef4444" stroke-width="2"/></svg>`
+          },
+          {
+            title: "案卷 B：船員叛變與詐保假說",
+            detail: "全船毫無血跡或暴力痕跡；且海事保單顯示保額遠低於船貨總值，毫無詐保動機。",
+            svg: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#111927"/><text x="120" y="45" text-anchor="middle" font-size="14" fill="#fbbf24" font-weight="bold">MUTINY / FRAUD?</text><text x="120" y="75" text-anchor="middle" font-size="11" fill="#e2e8f0">零打鬥痕跡 · 保額低於船貨價值</text><line x1="40" y1="105" x2="200" y2="105" stroke="#fbbf24" stroke-width="2"/></svg>`
+          }
+        ],
+        evidenceReward: { id: "EV-04", name: "偽證排除清白證明", desc: "徹底排除海盜、叛變與詐保陰謀，確認眾人是為避險而主動暫離母船。" }
+      },
+      {
+        tag: "第五幕 · 船尾甲板",
+        title: "斷裂拖纜與救生艇之謎",
+        brief: "救生艇吊架空空如也，船尾卻垂掛著一條纖維向外炸裂的斷裂粗麻纜。恩師在纜柱旁留下了最後一封折疊信箋——請將事件因果按「正確時間順序（1 → 4）」排列，解開眾人消失的完整經過。",
+        hints: [
+          "提示 I：船員並非永久棄船，而是擔心貨艙酒精氣爆，先乘救生艇並用長纜拖在母船後方觀望。",
+          "提示 II：順序開頭是「① 酒精蒸氣積聚引發爆燃恐慌」，接著「② 攜帶導航儀器乘救生艇暫離，以長纜繫於船尾」。",
+          "提示 III：最後兩步為「③ 突發大西洋陣浪與強風扯斷拖纜」，「④ 救生艇在公海失散，母船獨自順風漂流九日」。"
+        ],
+        clues: [
+          {
+            title: "船尾斷裂粗麻拖纜",
+            detail: "麻繩纖維呈瞬時強大張力拉斷狀，而非刀具整齊割斷。",
+            svg: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#0b1320"/><path d="M10,75 Q65,65 108,75" stroke="#b45309" stroke-width="10" fill="none"/><path d="M108,70 L132,62 M108,75 L136,76 M108,80 L130,89" stroke="#d97706" stroke-width="2.5"/><text x="120" y="130" text-anchor="middle" font-size="11" fill="#fcd34d">纖維撕裂：受強風巨浪瞬間繃斷</text></svg>`
+          },
+          {
+            title: "恩師留下的最後便箋",
+            detail: "「我已乘快艇追向亞速爾洋流下游搜尋那艘救生艇的蹤跡，法庭裁決就交給你了。」",
+            svg: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#171412"/><rect x="30" y="20" width="180" height="110" fill="#e8dcc4" rx="4"/><text x="44" y="52" font-size="11" fill="#1c1917" font-weight="bold">給我的學生：</text><text x="44" y="74" font-size="10" fill="#292524">他們不是被鬼魅吞噬，</text><text x="44" y="92" font-size="10" fill="#292524">而是被拖纜斷裂拋進了大海。</text></svg>`
+          }
+        ],
+        evidenceReward: { id: "EV-05", name: "斷纜物理鑑識與恩師手札", desc: "證實眾人係掛纜暫離避險，因陣浪繃斷拖纜而與母船失散；恩師已趕往下游搜救。" }
+      },
+      {
+        tag: "第六幕 · 直布羅陀海事法庭",
+        title: "最終呈堂裁決",
+        brief: "打撈隊的封船號角已經吹響，海事法庭正等待你的最終調查報告。你的結論不僅決定布里格斯船長一家的名譽，更決定皇家海軍是否立即派艦前往亞速爾下游搜救恩師與生還者。",
+        hints: [
+          "提示 I：回顧你在前五幕蒐集到的所有實證，排除缺乏證據的陰謀論。",
+          "提示 II：唯有指出「酒精蒸氣恐慌 ➔ 掛纜暫離避險 ➔ 陣浪繃斷拖纜失散」的完整實證鏈，才能說服法庭派艦搜救。",
+          "提示 III：選擇第二項「呈交完整實證鏈報告，洗刷船員清白並請求派艦沿洋流搜救」即可達成 Happy Ending。"
+        ],
+        clues: [
+          {
+            title: "全案五項核心證物總覽",
+            detail: "EV-01 停擺時序 · EV-02 九日盲航 · EV-03 滲漏酒精桶 · EV-04 清白證明 · EV-05 斷纜手札",
+            svg: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="#0c1322"/><circle cx="120" cy="75" r="50" fill="none" stroke="#d4af37" stroke-width="2"/><text x="120" y="70" text-anchor="middle" font-size="13" fill="#d4af37" font-weight="bold">ADMIRALTY COURT</text><text x="120" y="90" text-anchor="middle" font-size="10" fill="#e2e8f0">海事法庭最終裁決</text></svg>`
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================
+       遊戲啟動與計時器控制
+    ========================================================= */
+    function startGame() {
+      document.getElementById('cover-screen').classList.add('hidden');
+      document.getElementById('game-hud').classList.remove('hidden');
+      document.getElementById('stage-wrapper').classList.remove('hidden');
+
+      state.timerId = setInterval(() => {
+        state.secondsLeft--;
+        updateTimerUI();
+        if (state.secondsLeft <= 0) {
+          clearInterval(state.timerId);
+          triggerEnding(false, true);
+        }
+      }, 1000);
+
+      renderAct(0);
+    }
+
+    function updateTimerUI() {
+      const m = Math.floor(Math.max(0, state.secondsLeft) / 60);
+      const s = Math.max(0, state.secondsLeft) % 60;
+      const el = document.getElementById('hud-timer');
+      el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      if (state.secondsLeft <= 300) el.classList.add('urgent');
+    }
+
+    function addEvidence(ev) {
+      if (ev && !state.evidence.some(item => item.id === ev.id)) {
+        state.evidence.push(ev);
+        document.getElementById('ev-count').textContent = state.evidence.length;
+      }
+    }
+
+    /* =========================================================
+       渲染各關卡畫面與互動解謎邏輯
+    ========================================================= */
+    function renderAct(idx) {
+      state.currentAct = idx;
+      const act = ACTS[idx];
+      document.getElementById('hud-stage-label').textContent = act.tag;
+      document.getElementById('hint-count').textContent = `${state.hintsUsed[idx]}/3`;
+
+      const cluesHtml = act.clues.map((c, i) => `
+        <div class="clue-box" onclick="inspectClue(${idx}, ${i})">
+          ${c.svg}
+          <div class="clue-caption">${c.title}</div>
+        </div>
+      `).join('');
+
+      let puzzleHtml = '';
+
+      if (idx === 0) {
+        puzzleHtml = `
+          <div class="puzzle-panel">
+            <div class="puzzle-prompt">🔍 觀察上方四幅線索圖中的隱藏刻度與編號，輸入四組兩位數密碼開啟船長室保險箱：</div>
+            <div class="dial-row">
+              <div class="dial-group"><span class="dial-label">船鐘·時</span><input id="d1" class="dial-input" maxlength="2" placeholder="00"></div>
+              <div class="dial-group"><span class="dial-label">船鐘·分</span><input id="d2" class="dial-input" maxlength="2" placeholder="00"></div>
+              <div class="dial-group"><span class="dial-label">羅盤偏角</span><input id="d3" class="dial-input" maxlength="2" placeholder="00"></div>
+              <div class="dial-group"><span class="dial-label">帆布標記</span><input id="d4" class="dial-input" maxlength="2" placeholder="00"></div>
+            </div>
+            <button class="btn-submit" onclick="checkAct1()">轉動黃銅鎖芯</button>
+            <div id="act-feedback"></div>
+          </div>
+        `;
+      } else if (idx === 1) {
+        const coords = ['W-1', 'W-2', 'W-3', 'W-4', 'W-5', 'W-6'];
+        puzzleHtml = `
+          <div class="puzzle-panel">
+            <div class="puzzle-prompt">🧭 依序點選 3 個連續漂流座標點（已選：<span id="act2-seq">無</span>）：</div>
+            <div class="option-grid">
+              ${coords.map(c => `<button class="choice-btn" onclick="toggleAct2('${c}', this)">座標點 ${c}</button>`).join('')}
+            </div>
+            <button class="btn-submit" onclick="checkAct2()">驗證航行軌跡</button>
+            <button class="hud-btn" style="margin-left:8px" onclick="resetAct2()">重設座標</button>
+            <div id="act-feedback"></div>
+          </div>
+        `;
+      } else if (idx === 2) {
+        const barrels = [
+          { id: '02', label: '白橡木酒桶 #02（密封完好）' },
+          { id: '04', label: '紅橡木酒桶 #04（桶身滲液與空響）' },
+          { id: '07', label: '紅橡木酒桶 #07（木塞鬆脫溢氣）' },
+          { id: '09', label: '白橡木酒桶 #09（鋼箍緊固）' },
+          { id: '11', label: '紅橡木酒桶 #11（濃烈蒸氣揮發）' },
+          { id: '15', label: '底艙積水閥（僅 3.5 吋正常滲水）' }
+        ];
+        puzzleHtml = `
+          <div class="puzzle-panel">
+            <div class="puzzle-prompt">🧪 點選出造成貨艙危機的 3 個異常酒桶（已選 ${state.act3Barrels.length}/3）：</div>
+            <div class="option-grid">
+              ${barrels.map(b => `<button class="choice-btn" onclick="toggleAct3('${b.id}', this)">${b.label}</button>`).join('')}
+            </div>
+            <button class="btn-submit" onclick="checkAct3()">提交貨艙鑑識</button>
+            <div id="act-feedback"></div>
+          </div>
+        `;
+      } else if (idx === 3) {
+        const items = [
+          { id: 'ok1', text: '1,701 桶酒精、金錶與半年糧食分文未少（推翻海盜洗劫）' },
+          { id: 'no1', text: '甲板上發現大量陌生的海盜彎刀與火藥桶' },
+          { id: 'ok2', text: '全船艙室毫無血跡或暴力打鬥痕跡（推翻船員叛變）' },
+          { id: 'ok3', text: '保險金額遠低於船隻與貨物實際價值（推翻詐保動機）' },
+          { id: 'no2', text: '船長室日誌寫明船員密謀奪船逃亡' }
+        ];
+        puzzleHtml = `
+          <div class="puzzle-panel">
+            <div class="puzzle-prompt">⚖️ 勾選 3 項能同時推翻「海盜、叛變、詐保」的關鍵鐵證：</div>
+            <div class="option-grid">
+              ${items.map(it => `<button class="choice-btn" onclick="toggleAct4('${it.id}', this)">${it.text}</button>`).join('')}
+            </div>
+            <button class="btn-submit" onclick="checkAct4()">駁斥全部謠言</button>
+            <div id="act-feedback"></div>
+          </div>
+        `;
+      } else if (idx === 4) {
+        const steps = [
+          { id: 'S1', text: '貨艙紅橡木桶滲漏，高濃度酒精蒸氣引發爆燃恐慌' },
+          { id: 'S2', text: '全船十人攜帶六分儀與天文鐘乘救生艇暫離，並以粗纜繫於船尾跟隨' },
+          { id: 'S3', text: '突發大西洋陣浪與強風產生劇烈拉力，將船尾麻繩拖纜瞬間繃斷' },
+          { id: 'S4', text: '救生艇在公海與母船失散，瑪麗·賽勒斯特號無人自航漂流九日' }
+        ];
+        // 打亂顯示順序增加推理思考
+        const shuffled = [steps[2], steps[0], steps[3], steps[1]];
+        puzzleHtml = `
+          <div class="puzzle-panel">
+            <div class="puzzle-prompt">🪢 依「時間先後順序（1 → 4）」依序點選事件經過（已排：<span id="act5-seq">尚未排列</span>）：</div>
+            <div class="option-grid">
+              ${shuffled.map(st => `<button class="choice-btn" onclick="toggleAct5('${st.id}', this)">${st.text}</button>`).join('')}
+            </div>
+            <button class="btn-submit" onclick="checkAct5()">重組事件因果鏈</button>
+            <button class="hud-btn" style="margin-left:8px" onclick="resetAct5()">重新排序</button>
+            <div id="act-feedback"></div>
+          </div>
+        `;
+      } else if (idx === 5) {
+        puzzleHtml = `
+          <div class="puzzle-panel">
+            <div class="puzzle-prompt">🏛️ 海事法庭首席法官正注視著你，請做出你的最終呈堂裁決：</div>
+            <div class="option-grid">
+              <button class="choice-btn" onclick="triggerEnding(false, false)">
+                <strong>【妥協結案】</strong>迎合港口輿論與打撈隊利益，將本案定調為「船員集體叛變棄船潛逃」，立即封船結案。
+              </button>
+              <button class="choice-btn" onclick="triggerEnding(true, false)">
+                <strong>【實證真相】</strong>呈交五項完整物證，證明眾人係因酒精蒸氣恐慌掛纜避險、遭陣浪斷纜失散，洗刷清白並請求皇家海軍沿洋流搜救恩師與生還者。
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById('stage-content').innerHTML = `
+        <div class="act-tag">${act.tag}</div>
+        <h2 class="act-title">${act.title}</h2>
+        <p class="act-brief">${act.brief}</p>
+        <div class="visual-grid">${cluesHtml}</div>
+        ${puzzleHtml}
+      `;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================
+       各關卡驗證函式
+    ========================================================= */
+    function setFeedback(ok, msg) {
+      const el = document.getElementById('act-feedback');
+      el.className = `feedback-msg ${ok ? 'feedback-ok' : 'feedback-error'}`;
+      el.innerHTML = msg;
+    }
+
+    function checkAct1() {
+      const v1 = document.getElementById('d1').value.trim();
+      const v2 = document.getElementById('d2').value.trim();
+      const v3 = document.getElementById('d3').value.trim();
+      const v4 = document.getElementById('d4').value.trim();
+      if (v1 === '08' && v2 === '14' && v3 === '16' && v4 === '52') {
+        addEvidence(ACTS[0].evidenceReward);
+        setFeedback(true, '✔ 黃銅鎖芯應聲彈開！你取得【船長室密函與停擺時序】，準備前往航海室……');
+        setTimeout(() => renderAct(1), 1300);
+      } else {
+        setFeedback(false, '✘ 鎖芯紋絲不動。請點擊上方四幅線索圖放大檢視細節數字。');
+      }
+    }
+
+    function toggleAct2(coord, btn) {
+      if (state.act2Selected.includes(coord)) return;
+      if (state.act2Selected.length >= 3) state.act2Selected.shift();
+      state.act2Selected.push(coord);
+      document.querySelectorAll('#stage-content .choice-btn').forEach(b => b.classList.remove('selected'));
+      state.act2Selected.forEach(c => {
+        document.querySelectorAll('#stage-content .choice-btn').forEach(b => {
+          if (b.textContent.includes(c)) b.classList.add('selected');
+        });
+      });
+      document.getElementById('act2-seq').textContent = state.act2Selected.join(' ➔ ');
+    }
+
+    function resetAct2() {
+      state.act2Selected = [];
+      document.querySelectorAll('#stage-content .choice-btn').forEach(b => b.classList.remove('selected'));
+      document.getElementById('act2-seq').textContent = '無';
+    }
+
+    function checkAct2() {
+      if (state.act2Selected.join('-') === 'W-2-W-4-W-5') {
+        addEvidence(ACTS[1].evidenceReward);
+        setFeedback(true, '✔ 航線完全吻合洋流偏移！你發現了恩師在海圖夾層留下的【九日無人自航軌跡圖】。');
+        setTimeout(() => renderAct(2), 1300);
+      } else {
+        setFeedback(false, '✘ 推算軌跡偏離了實際發現位置，請重新對照最後日誌與盛行西風方向。');
+      }
+    }
+
+    function toggleAct3(id, btn) {
+      const i = state.act3Barrels.indexOf(id);
+      if (i > -1) {
+        state.act3Barrels.splice(i, 1);
+        btn.classList.remove('selected');
+      } else if (state.act3Barrels.length < 3) {
+        state.act3Barrels.push(id);
+        btn.classList.add('selected');
+      }
+    }
+
+    function checkAct3() {
+      const sorted = [...state.act3Barrels].sort().join(',');
+      if (sorted === '04,07,11') {
+        addEvidence(ACTS[2].evidenceReward);
+        setFeedback(true, '✔ 鑑識無誤！三只滲漏紅橡木桶正是引發貨艙氣體恐慌的源頭。');
+        setTimeout(() => renderAct(3), 1300);
+      } else {
+        setFeedback(false, '✘ 鑑識結果仍有誤差，請仔細檢視貨艙桶身編號與蒸氣痕跡。');
+      }
+    }
+
+    function toggleAct4(id, btn) {
+      const i = state.act4Found.indexOf(id);
+      if (i > -1) {
+        state.act4Found.splice(i, 1);
+        btn.classList.remove('selected');
+      } else if (state.act4Found.length < 3) {
+        state.act4Found.push(id);
+        btn.classList.add('selected');
+      }
+    }
+
+    function checkAct4() {
+      const sorted = [...state.act4Found].sort().join(',');
+      if (sorted === 'ok1,ok2,ok3') {
+        addEvidence(ACTS[3].evidenceReward);
+        setFeedback(true, '✔ 三大虛假謠言已全數瓦解！唯有船尾甲板還藏著最後一塊拼圖。');
+        setTimeout(() => renderAct(4), 1300);
+      } else {
+        setFeedback(false, '✘ 所選證據中包含未經證實的臆測，請重新比對現場實物。');
+      }
+    }
+
+    function toggleAct5(id, btn) {
+      if (state.act5Order.includes(id)) return;
+      state.act5Order.push(id);
+      btn.classList.add('selected');
+      document.getElementById('act5-seq').textContent = state.act5Order.map((s, idx) => `(${idx + 1}) ${s}`).join(' ➔ ');
+    }
+
+    function resetAct5() {
+      state.act5Order = [];
+      document.querySelectorAll('#stage-content .choice-btn').forEach(b => b.classList.remove('selected'));
+      document.getElementById('act5-seq').textContent = '尚未排列';
+    }
+
+    function checkAct5() {
+      if (state.act5Order.join('-') === 'S1-S2-S3-S4') {
+        addEvidence(ACTS[4].evidenceReward);
+        setFeedback(true, '✔ 因果鏈嚴絲合縫！你取得恩師留下的最後手札，直奔直布羅陀海事法庭。');
+        setTimeout(() => renderAct(5), 1400);
+      } else {
+        setFeedback(false, '✘ 事件先後邏輯存在矛盾，請從「恐慌起因」推演至「拖纜斷裂」。');
+      }
+    }
+
+    /* =========================================================
+       雙結局結算畫面 (Happy Ending / Bad Ending)
+    ========================================================= */
+    function triggerEnding(isHappy, isTimeout) {
+      clearInterval(state.timerId);
+      document.getElementById('game-hud').classList.add('hidden');
+
+      const timeUsedSec = 3600 - Math.max(0, state.secondsLeft);
+      const mins = Math.floor(timeUsedSec / 60);
+      const secs = timeUsedSec % 60;
+
+      if (isHappy) {
+        document.getElementById('stage-content').innerHTML = `
+          <div class="ending-banner">
+            <span class="ending-badge badge-happy">HAPPY ENDING · 真相昭雪</span>
+            <h2 class="act-title">霧散之海與歸航的燈火</h2>
+            <p class="act-brief" style="text-align:left; margin-top:16px;">
+              你在打撈隊封船前夕，將五項環環相扣的實證呈上直布羅陀海事法庭。法官被嚴謹的物理鑑識與航跡推算徹底折服，正式宣告布里格斯船長與全體船員清白。<br><br>
+              三日後，皇家海軍巡洋艦順著你標註的亞速爾洋流座標，在暴風邊緣尋獲了隨波漂流的救生艇——不僅救回了生還者，也迎回了駕艇追尋線索的恩師。這艘幽靈船的最後航誌，終於在歷史上寫下了公允的句點。<br><br>
+              <strong>調查耗時：</strong>${mins} 分 ${secs} 秒 ｜ <strong>蒐集證物：</strong>${state.evidence.length} / 5 件
+            </p>
+            <button class="btn-board" onclick="location.reload()">重新體驗調查</button>
+          </div>
+        `;
+      } else {
+        const reason = isTimeout
+          ? '60 分鐘時限已到，打撈隊強行登船洗艙並封鎖了所有現場痕跡。'
+          : '你選擇迎合港口流言草率結案，布里格斯船長一家背負了叛變與棄船的污名。';
+        document.getElementById('stage-content').innerHTML = `
+          <div class="ending-banner">
+            <span class="ending-badge badge-bad">BAD ENDING · 永恆迷霧</span>
+            <h2 class="act-title">沉入大西洋底的真相</h2>
+            <p class="act-brief" style="text-align:left; margin-top:16px;">
+              ${reason}<br><br>
+              隨著證物被沖刷殆盡，皇家海軍取消了前往亞速爾下游的搜救行動。你與恩師再也沒能等來救生艇的消息，「瑪麗·賽勒斯特號」永遠成了一則無人能解的恐怖傳說，在無盡海霧中繼續漂流。<br><br>
+              <strong>調查耗時：</strong>${mins} 分 ${secs} 秒 ｜ <strong>蒐集證物：</strong>${state.evidence.length} / 5 件
+            </p>
+            <button class="btn-board" onclick="location.reload()">重新登船調查</button>
+          </div>
+        `;
+      }
+    }
+
+    /* =========================================================
+       彈窗互動：放大線索 / 三階提示 / 證物袋
+    ========================================================= */
+    function inspectClue(actIdx, clueIdx) {
+      const c = ACTS[actIdx].clues[clueIdx];
+      document.getElementById('modal-body').innerHTML = `
+        <h3 style="color:var(--gold); margin-bottom:12px;">${c.title}</h3>
+        <div style="margin-bottom:12px;">${c.svg}</div>
+        <p style="font-size:0.95rem; color:#e2e8f0;">${c.detail}</p>
+      `;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function openHintModal() {
+      const idx = state.currentAct;
+      const used = state.hintsUsed[idx];
+      const hints = ACTS[idx].hints;
+      let listHtml = '';
+      for (let i = 0; i < used; i++) {
+        listHtml += `<div class="hint-step">${hints[i]}</div>`;
+      }
+      const nextBtn = used < 3
+        ? `<button class="btn-submit" onclick="unlockNextHint()">解鎖第 ${used + 1} 階提示</button>`
+        : `<p style="margin-top:12px; color:var(--gold); font-size:0.85rem;">本幕全部提示皆已解鎖。</p>`;
+
+      document.getElementById('modal-body').innerHTML = `
+        <h3 style="color:var(--gold);">💡 調查員推理提示（${used}/3）</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">恩師留下的勘驗筆記可協助你理清盲點：</p>
+        ${listHtml || '<p style="margin-top:12px; color:#94a3b8;">尚未解鎖任何提示。</p>'}
+        ${nextBtn}
+      `;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function unlockNextHint() {
+      const idx = state.currentAct;
+      if (state.hintsUsed[idx] < 3) {
+        state.hintsUsed[idx]++;
+        document.getElementById('hint-count').textContent = `${state.hintsUsed[idx]}/3`;
+        openHintModal();
+      }
+    }
+
+    function openEvidenceModal() {
+      const listHtml = state.evidence.length
+        ? state.evidence.map(ev => `
+            <div class="evidence-item">
+              <strong style="color:var(--gold);">[${ev.id}] ${ev.name}</strong>
+              <p style="font-size:0.88rem; color:#cbd5e1; margin-top:4px;">${ev.desc}</p>
+            </div>
+          `).join('')
+        : '<p style="margin-top:12px; color:#94a3b8;">證物袋目前空無一物，解開當前關卡即可獲得關鍵物證。</p>';
+
+      document.getElementById('modal-body').innerHTML = `
+        <h3 style="color:var(--gold);">🧳 皇家海事調查員證物袋</h3>
+        ${listHtml}
+      `;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeModal(e) {
+      if (e.target.id === 'modal-backdrop') forceCloseModal();
+    }
+
+    function forceCloseModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+  </script>
+</body>
+</html>
